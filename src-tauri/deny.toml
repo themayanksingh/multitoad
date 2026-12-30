@@ -1,0 +1,33 @@
+# cargo deny check, for the build people get.
+[graph]
+targets = ["aarch64-apple-darwin"]
+
+[advisories]
+yanked = "deny"
+unmaintained = "all"
+# No fixed release exists for any of these, and none has a known hole.
+ignore = [
+  { id = "RUSTSEC-2025-0141", reason = "bincode reads only the Chinese dictionaries built into ferrous-opencc, never outside data" },
+  { id = "RUSTSEC-2026-0441", reason = "pin-utils is two small macros that hyper uses" },
+  { id = "RUSTSEC-2026-0543", reason = "chrono formats dates; its last release has no open advisory. Replace it when rusqlite and the rest move" },
+]
+
+[licenses]
+allow = [
+  "0BSD", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause", "BSL-1.0",
+  "CDLA-Permissive-2.0", "ISC", "MIT", "MPL-2.0", "OFL-1.1", "Unicode-3.0", "Unlicense", "Zlib",
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-git = [
+  "https://github.com/anomalyco/rune",
+  "https://github.com/cjpais/hf-hub",
+]

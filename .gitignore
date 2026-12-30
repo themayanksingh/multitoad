@@ -1,0 +1,42 @@
+# Builds
+target/
+dist/
+*.dmg
+*.app/
+result
+
+# Editors and the system
+.DS_Store
+.idea/
+.vscode/
+.claude/
+*.local
+*.local.*
+*.sw?
+.direnv
+.envrc
+__pycache__/
+
+# Keys and signing: never in Git
+.env
+.env.*
+*.p12
+*.p8
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+*.keychain
+*.keychain-db
+*.pem
+*.key
+
+# Data the app makes while running
+*.log
+logs/
+recordings/
+recording_*
+settings_store.json
+history.db*
+crash-*.txt
+*.ips

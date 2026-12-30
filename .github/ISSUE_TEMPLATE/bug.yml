@@ -1,0 +1,20 @@
+name: Something doesn't work
+description: Tell us what happened.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out private text, API keys, recordings and screenshots of your own data.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do, and what happened?
+      placeholder: "1. Selected text in Notes. 2. Pressed Option + Space. 3. …"
+    validations: { required: true }
+  - type: input
+    id: expected
+    attributes: { label: What did you expect? }
+  - type: input
+    id: version
+    attributes: { label: "Multitoad version, macOS version and Mac", placeholder: "0.1.0, macOS 26.2, MacBook Air M2" }
+    validations: { required: true }

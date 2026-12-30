@@ -1,0 +1,199 @@
+[package]
+name = "multitoad"
+version = "0.1.0"
+description = "Dictate anywhere, fix selected text and capture your screen, from the Mac menu bar"
+authors = ["Mayank Singh", "CJ Pais"]
+repository = "https://github.com/themayanksingh/multitoad"
+publish = false
+edition = "2021"
+license = "MIT"
+default-run = "multitoad"
+
+[profile.dev]
+incremental = true # Compile your binary in smaller steps.
+
+# Unoptimized SIMD inference can exceed the worker deadline in dev builds.
+[profile.dev.package.tinyasr]
+opt-level = 3
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "handy_app_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+serde_json = "1"
+
+[features]
+default = ["tinyasr"]
+tinyasr = ["dep:tinyasr", "dep:flate2"]
+
+[dependencies]
+# The Apache-2.0 revision in vendor/tinyasr/REVISION. crates.io 0.1.0 is GPL, and a
+# git dependency would fetch over 1 GB of speech packs.
+tinyasr = { path = "vendor/tinyasr", optional = true }
+flate2 = { version = "1", optional = true }
+once_cell = "1"
+# The OS's preferred languages (macOS, Linux; Windows' fallback).
+sys-locale = "0.3"
+rusqlite_migration = "2.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1.0.95"
+hound = "3.5.1"
+log = "0.4.25"
+env_filter = "0.1.0"
+tokio = { version = "1.43.0", features = ["process", "rt-multi-thread", "sync", "time"] }
+earshot = "1.2.2"
+enigo = "0.6.1"
+# Feedback sounds. No `recording`: microphone capture is handy-recorder's.
+rodio = { version = "0.23.0", default-features = false, features = ["playback", "wav", "flac", "mp3", "vorbis"] }
+# Decodes files for transcription. rodio's version, plus the M4A/MP4 (AAC,
+# ALAC) and AIFF support rodio leaves out.
+symphonia = { version = "0.5.5", features = ["aac", "alac", "isomp4", "mp3", "aiff"] }
+# Opus (most .ogg/.opus/.webm voice notes), which symphonia can't decode.
+# Builds libopus from source with cmake. 0.2 is the last for symphonia 0.5;
+# 0.2.3 and older drop 120 ms stereo packets (too small a buffer).
+symphonia-adapter-libopus = "0.2.9"
+# Resamples a decoded file to 16 kHz; the version handy-recorder already uses.
+rubato = "5"
+handy-recorder = "0.1.2"
+reqwest = { version = "0.12", features = ["json", "stream", "gzip", "brotli", "deflate"] }
+futures-util = "0.3"
+rustfft = "6.4.0"
+strsim = "0.11.0"
+natural = "0.5.0"
+regex = "1"
+# Text-based language ID (filler-word removal fallback); isolang bridges the
+# ISO 639-1 codes in model metadata to whatlang's 639-3 codes.
+whatlang = "0.16"
+isolang = "2"
+chrono = { version = "0.4", features = ["serde"] }
+rusqlite = { version = "0.41", features = ["bundled"] }
+sha2 = "0.10"
+base64 = "0.22"
+libc = "0.2"
+# The default build runs every model through transcribe-cpp (GGUF/ggml, native backends).
+# Per-platform backend features are added in the target tables (Cargo unifies
+# features, so `serde` here applies to every platform).
+transcribe-cpp = { version = "0.6.0", default-features = false, features = [
+  "serde",
+] }
+handy-keys = "0.3.5"
+ferrous-opencc = "0.2.3"
+# Draws every screen. Pre-release, so pinned; move it only on purpose.
+rune = { git = "https://github.com/anomalyco/rune", rev = "87ca68021af000639f349dac83f71a5929dc9f90" }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "87ca68021af000639f349dac83f71a5929dc9f90", default-features = false, features = ["shell-layout"] }
+arboard = "3.6.1"
+dirs = "6"
+fern = "0.7"
+global-hotkey = "0.8"
+clap = { version = "4", features = ["derive"] }
+hf-hub = { git = "https://github.com/cjpais/hf-hub", rev = "fc273554a88ce5f5372c84386a9adf535ba71a1c", features = [
+  "tokio",
+] }
+
+[target.'cfg(unix)'.dependencies]
+signal-hook = "0.3"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+
+[target.'cfg(windows)'.dependencies]
+# Used to reach ICoreWebView2Settings3 through the webview's controller
+# (disabling browser accelerator keys in the main window). Must match the
+# version wry links against so the COM types are identical.
+windows = { version = "0.61.3", features = [
+  "System_UserProfile",
+  "Win32_Media_Audio_Endpoints",
+  "Win32_Security",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_DataExchange",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Ole",
+  "Win32_System_Memory",
+  "Win32_System_Threading",
+  "Win32_System_Variant",
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_UI_WindowsAndMessaging",
+] }
+winreg = "0.55"
+
+# Whisper backend per Windows arch. x86_64 ships the Vulkan GPU backend and
+# keeps the dynamic-backends posture (loadable per-ISA CPU modules + Vulkan),
+# where runtime ISA scoring (GGML_CPU_ALL_VARIANTS) earns the extra shipped DLLs.
+#
+# Windows-on-ARM is CPU-only: its Adreno Vulkan drivers are immature, and
+# ggml-vulkan's shader generator (vulkan-shaders-gen) does not build under the
+# clang-cl/lld toolchain that ggml's ARM CPU backend requires. dynamic-backends
+# buys nothing on ARM — ALL_VARIANTS is an x86 concept, so a DL build there is
+# just a single portable CPU module shipped as a DLL. So ARM links transcribe-cpp
+# STATICALLY (no features = static CPU-only): the one CPU backend is compiled into
+# handy.exe and we ship zero DLLs, which sidesteps the installer's per-DLL
+# signtool verify entirely. CI pins -DGGML_NATIVE=OFF (see build.yml) so the
+# static build targets a portable ARM baseline, not the build runner's CPU.
+[target.'cfg(all(windows, target_arch = "x86_64"))'.dependencies]
+transcribe-cpp = { version = "0.6.0", default-features = false, features = [
+  "dynamic-backends",
+  "vulkan",
+] }
+
+[target.'cfg(all(windows, target_arch = "aarch64"))'.dependencies]
+transcribe-cpp = { version = "0.6.0", default-features = false }
+# libopus's ARM runtime CPU probe (celt/arm/armcpu.c) sees clang-cl's _MSC_VER
+# and calls MSVC's __emit, which clang lacks; presuming NEON instead trips a
+# libopus CMake bug (celt_inner_prod_neon left undeclared). Build plain C:
+# decoding Opus files is cheap.
+opusic-sys = { version = "0.7", features = ["no-simd"] }
+
+# Whisper backend per macOS arch. Apple Silicon links the static Metal build.
+# Intel Macs are CPU-only: ggml-metal compiles its embedded shader library at
+# backend init (app launch, regardless of the selected accelerator), and on
+# some AMD GPUs that compile never finishes, hanging every model load (#2340).
+# Metal on Intel/AMD buys little at these model sizes anyway. With no features,
+# transcribe-cpp-sys sets TRANSCRIBE_METAL=OFF and pins a portable x86 CPU floor.
+[target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dependencies]
+transcribe-cpp = { version = "0.6.0", default-features = false, features = ["metal"] }
+
+[target.'cfg(all(target_os = "macos", target_arch = "x86_64"))'.dependencies]
+transcribe-cpp = { version = "0.6.0", default-features = false }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Used by the receipt-sequenced ("reliable") paste path for lazy NSPasteboard
+# promises.
+dispatch2 = "0.3"
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-app-kit = "0.3"
+objc2-service-management = "0.3.2"
+# Reading and replacing the selection in other apps, and API keys
+objc2-core-foundation = "0.3.2"
+objc2-core-graphics = "0.3.2"
+security-framework = "3.7"
+# Screenshots: taking them, reading text in them, and PNG, JPEG and GIF files
+objc2-screen-capture-kit = "0.3.2"
+objc2-vision = "0.3.2"
+objc2-image-io = "0.3.2"
+block2 = "0.6"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+transcribe-cpp = { version = "0.6.0", default-features = false, features = [
+  "dynamic-backends",
+  "vulkan",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+# Test-only tokio features for the local socket servers exercising the
+# resumable HTTP downloader; normal builds keep the leaner feature set.
+tokio = { version = "1.43.0", features = ["macros", "net", "io-util", "sync", "time", "rt-multi-thread"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "unwind"
