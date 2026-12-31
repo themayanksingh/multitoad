@@ -1,8 +1,6 @@
 # Multitoad
 
-**One menu bar app. Three everyday shortcuts.**
-
-Dictate anywhere, fix selected text and capture your screen.
+**3 in 1: voice typing, writing fixes and screenshots. One Mac menu bar app, three shortcuts.**
 
 ![The Multitoad settings window, with a shortcut each for Talk, Fix Text and Screenshot](docs/media/general.png)
 
@@ -11,8 +9,9 @@ Multitoad is free, open source and written in Rust. Version 0.1.0 is a public be
 
 ## Download
 
-A ready-made app appears on [Releases](https://github.com/themayanksingh/multitoad/releases) once it is signed and checked by
-Apple. If there is none yet, [build it yourself](#build-it-yourself).
+Get the `.dmg` file from [the latest release](https://github.com/themayanksingh/multitoad/releases/latest), then follow
+[Install](#install). Apple has not checked this beta, so macOS blocks it the first time. You can also
+[build it yourself](#build-it-yourself).
 
 You need:
 
@@ -62,7 +61,9 @@ Everything it can do is in [docs/screenshots.md](docs/screenshots.md).
 
 1. Open the downloaded `.dmg` file. If you built it yourself, skip to step 2.
 2. Drag Multitoad to Applications.
-3. Open it. A toad appears in the menu bar.
+3. Open it. macOS says it can't check the app. Close that message.
+4. Go to System Settings > Privacy & Security, scroll down to Multitoad and choose **Open Anyway**. You do this once.
+5. A toad appears in the menu bar.
 
 To check the download, compare its SHA-256 with the one on the release page:
 

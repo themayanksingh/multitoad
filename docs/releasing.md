@@ -1,5 +1,7 @@
 # Release a version
 
+Version 0.1.0 is a beta without a Developer ID, so people must choose Open Anyway once. The steps below are for a signed version.
+
 You need an Apple Developer account with a **Developer ID Application** certificate in your Keychain, and a notary profile:
 
 ```bash
@@ -24,6 +26,6 @@ xcrun notarytool store-credentials multitoad
 5. Make a GitHub release named `v` and the version. Add the `.dmg`, its `.sha256` file and the `.spdx.json` file (the list of parts), and paste the changelog.
 6. Download it from the release page and compare the SHA-256.
 
-Without `SIGN_AS` the script makes the same files for a test on your own Mac. macOS blocks that build on other Macs, so don't publish it.
+Without `SIGN_AS` the script makes the same files for a test on your own Mac. macOS blocks that build on other Macs until the person chooses Open Anyway.
 
 Moving from a build you made yourself to a signed one changes the app's signature. macOS then asks for its permissions again, once.
